@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DeliveryPro | Local Store Manager</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>DeliveryPro</h1>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <button id="install-btn" class="btn btn-small hidden" style="background: var(--primary); padding: 5px 10px;">Install App</button>
+                <div id="offline-indicator" style="font-size: 0.7rem; color: var(--text-dim);">● OFFLINE READY</div>
+            </div>
+        </header>
+
+        <!-- Dashboard -->
+        <section class="stats-grid">
+            <div class="stat-card active" id="stat-all" onclick="setFilter('all')">
+                <span class="stat-value" id="total-deliveries">0</span>
+                <span class="stat-label">Total Logs</span>
+            </div>
+            <div class="stat-card" id="stat-pending" onclick="setFilter('pending')">
+                <span class="stat-value" id="pending-count" style="color: var(--warning);">0</span>
+                <span class="stat-label">Pending Orders</span>
+            </div>
+            <div class="stat-card" id="stat-dues" onclick="setFilter('dues')">
+                <span class="stat-value" id="dues-count" style="color: var(--danger);">0</span>
+                <span class="stat-label">Pending Payments</span>
+            </div>
+            <div class="stat-card" id="stat-delivered" onclick="setFilter('delivered')">
+                <span class="stat-value" id="delivered-count" style="color: var(--success);">0</span>
+                <span class="stat-label">Delivered</span>
+            </div>
+        </section>
+
+        <div id="active-filter-msg" class="filter-badge hidden">Showing: Pending Payments</div>
+
+        <!-- Add New Delivery -->
+        <section class="glass-panel">
+            <h2 style="margin-bottom: 20px; font-size: 1.2rem;">New Delivery</h2>
+            <form id="delivery-form">
+                <div class="form-group">
+                    <label>Customer Name</label>
+                    <input type="text" id="cust-name" placeholder="Enter name" required>
+                </div>
+                <div class="form-group">
+                    <label>Mobile Number</label>
+                    <input type="tel" id="cust-mobile" placeholder="Enter mobile number" required>
+                </div>
+                <div class="form-group">
+                    <label>Items to Deliver</label>
+                    <textarea id="items-list" rows="2" placeholder="e.g. 2x Milk, 1x Bread" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Total Amount (₹)</label>
+                    <input type="number" id="total-amount" placeholder="0.00" required>
+                </div>
+                <div class="form-group">
+                    <label>Address</label>
+                    <textarea id="cust-address" rows="2" placeholder="Street, landmark..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Google Maps Link (Optional)</label>
+                    <input type="url" id="maps-link" placeholder="https://maps.app.goo.gl/...">
+                </div>
+                <button type="submit" class="btn btn-primary">Start Delivery</button>
+            </form>
+        </section>
+
+        <!-- Payment Modal -->
+        <div id="payment-modal" class="modal">
+            <div class="modal-content glass-panel">
+                <h2 id="modal-title">Complete Delivery</h2>
+                <p id="modal-amount" style="color: var(--text-dim); margin-bottom: 20px;"></p>
+
+                <div class="form-group">
+                    <label>Status</label>
+                    <select id="final-status">
+                        <option value="Delivered">Delivered</option>
+                        <option value="Cancelled">Cancelled</option>
+                        <option value="Rejected">Rejected</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Delivery Photo (Optional)</label>
+                    <input type="file" id="delivery-photo" accept="image/*" capture="environment">
+                    <div id="photo-preview" class="preview-box"></div>
+                </div>
+
+                <div id="payment-options-group">
+                    <div class="form-group">
+                        <label>Payment Method</label>
+                        <select id="payment-method">
+                            <option value="Cash">Cash</option>
+                            <option value="UPI">UPI (Online)</option>
+                            <option value="Card">Card</option>
+                            <option value="Credit">Store Credit (Khata)</option>
+                            <option value="Partial">Partially Paid</option>
+                        </select>
+                    </div>
+
+                    <div id="upi-group" class="form-group hidden">
+                        <label>Payment Screenshot</label>
+                        <input type="file" id="upi-screenshot" accept="image/*">
+                        <div id="screenshot-preview" class="preview-box"></div>
+                    </div>
+
+                    <div id="partial-group" class="form-group hidden">
+                        <label>Amount Paid Now (₹)</label>
+                        <input type="number" id="partial-amount" placeholder="0.00">
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 10px;">
+                    <button id="cancel-modal" class="btn" style="background: rgba(255,255,255,0.1);">Back</button>
+                    <button id="confirm-payment" class="btn btn-primary">Save & Close</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Delivery Log -->
+        <section>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h2 style="font-size: 1.1rem;">History</h2>
+                <div style="display: flex; gap: 10px;">
+                    <button id="pwa-status-btn" style="background: none; border: none; color: var(--text-dim); cursor: pointer; font-size: 0.7rem;">PWA Status</button>
+                    <button id="clear-btn"
+                        style="background: none; border: none; color: var(--danger); cursor: pointer; font-size: 0.8rem;">Clear
+                        All</button>
+                </div>
+            </div>
+            <div id="delivery-list">
+                <!-- Items will be injected here -->
+            </div>
+        </section>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js');
+            });
+        }
+    </script>
+</body>
+
+</html>
